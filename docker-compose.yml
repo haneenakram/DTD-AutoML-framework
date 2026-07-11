@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  fastapi-backend:
+    build:
+      context: ./GP code
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./GP code/.env
+    volumes:
+      - ./GP code:/app
+      - ./output:/app/output
+    restart: unless-stopped
+
+  node-backend:
+    build:
+      context: ./DTD-Website/backend
+      dockerfile: Dockerfile
+    ports:
+      - "4000:4000"
+    env_file:
+      - ./DTD-Website/backend/.env
+    volumes:
+      - ./DTD-Website/backend:/app
+      - /app/node_modules
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./DTD-Website/frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./DTD-Website/frontend:/app
+      - /app/node_modules
+    restart: unless-stopped
+    depends_on:
+      - fastapi-backend
+      - node-backend
